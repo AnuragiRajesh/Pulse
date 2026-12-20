@@ -4,9 +4,8 @@ import { Colors } from './colors';
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 8, md: 12, card: 16, pill: 999 } as const;
 
-// Inter is the brand font. The app falls back to the system font until the
-// Inter .ttf files are dropped into android/app/src/main/assets/fonts and iOS Info.plist.
-export const fontFamily = Platform.select({ ios: 'Inter', android: 'Inter', default: 'Inter' });
+// Use the browser's native UI font on web; native builds can use the bundled Inter font.
+export const fontFamily = Platform.OS === 'web' ? 'system-ui' : 'Inter';
 
 export const typography = {
   title: { fontSize: 24, fontWeight: '700', fontFamily } as TextStyle,

@@ -56,7 +56,7 @@ export function LoginScreen({ navigation }: Props) {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, Platform.OS === 'web' ? styles.webContent : null]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <View style={styles.brand}>
@@ -155,6 +155,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
   content: { flexGrow: 1, padding: spacing.xl, justifyContent: 'center' },
+  webContent: { width: '100%', maxWidth: 480, alignSelf: 'center' },
   brand: { alignItems: 'center', marginBottom: spacing.xl },
   logo: {
     width: 72,

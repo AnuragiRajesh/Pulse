@@ -68,7 +68,7 @@ export function SignupScreen({ navigation }: Props) {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, Platform.OS === 'web' ? styles.webContent : null]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <View style={styles.head}>
@@ -182,6 +182,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
   content: { flexGrow: 1, padding: spacing.xl, justifyContent: 'center' },
+  webContent: { width: '100%', maxWidth: 480, alignSelf: 'center' },
   head: { alignItems: 'center', marginBottom: spacing.lg },
   logo: {
     width: 56,
