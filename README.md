@@ -3,7 +3,7 @@
 Pulse is a small social app. Users create an account, post text or images, see a public feed,
 like posts and comment on them.
 
-- **Mobile app:** React Native CLI (bare workflow, TypeScript). No Expo, no TailwindCSS.
+- **Apps:** React Native CLI for Android/iOS, with a React Native Web build for browsers. No Expo or TailwindCSS.
 - **Backend:** Node.js + Express REST API with JWT auth.
 - **Database:** MongoDB (Atlas compatible) through Mongoose. Only two collections: `users` and `posts`.
 
@@ -28,7 +28,10 @@ Ionicons icons and layout.
 │   ├── tests/               API smoke tests (in-memory MongoDB)
 │   ├── render.yaml          Render blueprint
 │   └── .env.example
-└── frontend/                React Native CLI app
+└── frontend/                React Native CLI app and Vite web app
+    ├── index.web.js         browser entry point
+    ├── vite.config.js       React Native Web configuration
+    ├── vercel.json          Vercel build and SPA routing
     ├── App.tsx
     ├── src/
     │   ├── api/             axios client + auth/posts API
@@ -78,18 +81,23 @@ Health check: `GET http://localhost:5000/health`.
 
 ### 2. Frontend
 
-Requirements: Node 20+, JDK 17, Android Studio with the Android SDK (for Android), Xcode + CocoaPods
-(for iOS).
+Requirements: Node 22+, JDK 17 and Android Studio with the Android SDK (for Android); Xcode +
+CocoaPods (for iOS). The web build runs in a modern browser.
 
 ```bash
 cd frontend
 npm install
+# Web: http://localhost:5173
+npm run web
+# Production web build
+npm run build:web
 # Android emulator: API_BASE_URL is http://10.0.2.2:5000/api in debug builds
-npm run android             # or: npm run ios  (then: cd ios && pod install)
+npm run android             # or: npm run ios (then: cd ios && pod install)
 ```
 
-Real device on the same Wi-Fi: change `DEV_API_URL` in `frontend/src/config.ts` to
-`http://<your-computer-ip>:5000/api`.
+For native development, API URLs are configured in `src/config.ts`. For web development,
+`src/config.web.ts` uses `http://localhost:5000/api`; set `VITE_API_BASE_URL` when deploying the
+web app to point to the deployed backend.
 
 Checks:
 
@@ -159,13 +167,22 @@ Use the blueprint (`backend/render.yaml`) or create a Web Service manually:
 - Health check path: `/health`
 - Env vars: `MONGODB_URI`, `JWT_SECRET` (Render can generate it), optional Cloudinary keys.
 
-Backend URL: `https://<your-service>.onrender.com` (replace the placeholder `PROD_API_URL` in
-`frontend/src/config.ts`).
+Backend URL: `https://<your-service>.onrender.com`.
+
+### Web app — Vercel
+
+Deploy the `frontend` directory as the project root (or set the Vercel root directory to
+`frontend` while this is a monorepo). The included `vercel.json` configures the Vite build and
+client-side navigation rewrites.
+
+- Build command: `npm run build:web`
+- Output directory: `dist`
+- Environment variable: `VITE_API_BASE_URL=https://<your-service>.onrender.com/api`
+- Configure the backend's `CORS_ORIGIN` to allow the Vercel site origin.
 
 ### Mobile app — release APK
 
-Vercel and Netlify host web sites, so they do not apply to a native React Native app.
-The Android release APK is the deliverable:
+The Android release APK is the native deliverable:
 
 ```bash
 cd frontend

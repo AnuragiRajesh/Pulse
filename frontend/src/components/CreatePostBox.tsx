@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -10,14 +11,13 @@ import {
   View,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { launchImageLibrary, Asset } from 'react-native-image-picker';
 import { postsApi } from '../api/postsApi';
 import { getErrorMessage } from '../api/client';
-import { MAX_IMAGE_BYTES } from '../config';
 import { useAuth } from '../hooks/useAuth';
 import { cardShadow, radius, spacing, typography } from '../theme';
 import { useTheme } from '../theme/ThemeContext';
 import { PickedImage, Post } from '../types';
+import { selectImage } from '../utils/selectImage';
 import { Avatar } from './Avatar';
 import { TextInputRef } from './TextField';
 
@@ -41,31 +41,17 @@ function CreatePostBoxBase({ onPosted, autoFocus = false }: Props) {
 
   const pickImage = useCallback(() => {
     setError(null);
-    launchImageLibrary(
-      { mediaType: 'photo', selectionLimit: 1, quality: 0.8, maxWidth: 1600, maxHeight: 1600 },
-      (result) => {
-        if (result.didCancel) {
-          return;
+    const handleSelection = async () => {
+      try {
+        const selected = await selectImage();
+        if (selected) {
+          setImage(selected);
         }
-        if (result.errorCode) {
-          setError(result.errorMessage || 'Could not open the gallery');
-          return;
-        }
-        const asset: Asset | undefined = result.assets?.[0];
-        if (!asset || !asset.uri) {
-          return;
-        }
-        if (asset.fileSize && asset.fileSize > MAX_IMAGE_BYTES) {
-          setError('Image must be 5 MB or smaller');
-          return;
-        }
-        setImage({
-          uri: asset.uri,
-          type: asset.type || 'image/jpeg',
-          fileName: asset.fileName || `pulse-${Date.now()}.jpg`,
-        });
-      },
-    );
+      } catch (err) {
+        setError(getErrorMessage(err));
+      }
+    };
+    handleSelection();
   }, []);
 
   const handlePost = useCallback(async () => {
@@ -82,7 +68,9 @@ function CreatePostBoxBase({ onPosted, autoFocus = false }: Props) {
     } catch (err) {
       const message = getErrorMessage(err);
       setError(message);
-      Alert.alert('Post not sent', message);
+      if (Platform.OS !== 'web') {
+        Alert.alert('Post not sent', message);
+      }
     } finally {
       setSubmitting(false);
     }

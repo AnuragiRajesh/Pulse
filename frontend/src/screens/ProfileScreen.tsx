@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Avatar } from '../components/Avatar';
@@ -15,21 +15,32 @@ export function ProfileScreen() {
   const [loggingOut, setLoggingOut] = useState(false);
 
   const confirmLogout = () => {
+    if (Platform.OS === 'web') {
+      // Use the browser's native confirmation dialog instead of RN Alert on web.
+      // eslint-disable-next-line no-alert
+      if (window.confirm('Do you want to log out of Pulse?')) {
+        handleLogout();
+      }
+      return;
+    }
+
     Alert.alert('Log out', 'Do you want to log out of Pulse?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Log out',
         style: 'destructive',
-        onPress: async () => {
-          setLoggingOut(true);
-          try {
-            await logout();
-          } finally {
-            setLoggingOut(false);
-          }
-        },
+        onPress: handleLogout,
       },
     ]);
+  };
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
