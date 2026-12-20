@@ -45,7 +45,7 @@ export function ProfileScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, Platform.OS === 'web' ? styles.webContent : null]}>
         <Text style={[styles.title, { color: colors.textPrimary }]}>Profile</Text>
 
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -92,6 +92,7 @@ export function ProfileScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  webContent: { width: '100%', maxWidth: 620, alignSelf: 'center' },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   title: { ...typography.title, marginBottom: spacing.lg },
   card: { borderRadius: radius.card, borderWidth: 1, padding: spacing.xl, marginBottom: spacing.md },
