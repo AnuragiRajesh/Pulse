@@ -1,7 +1,7 @@
 import { Colors } from '../theme/colors';
 
 // Avatar hues that look good on both light and dark surfaces.
-const AVATAR_PALETTE = ['#4F46E5', '#0D9488', '#DB2777', '#EA580C', '#7C3AED', '#2563EB', '#059669', '#B45309'];
+const AVATAR_PALETTE = ['#5B21B6', '#0F766E', '#BE185D', '#C2410C', '#4338CA', '#1D4ED8', '#166534', '#92400E'];
 
 /** First letter of the username, upper-cased. */
 export function initialOf(username: string): string {
