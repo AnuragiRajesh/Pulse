@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   FlatList,
   ListRenderItemInfo,
+  Platform,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -178,7 +179,7 @@ export function FeedScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, Platform.OS === 'web' ? styles.webContent : null]}>
         <View>
           <Text style={[styles.title, { color: colors.textPrimary }]}>Feed</Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>See what everyone is sharing</Text>
@@ -200,7 +201,7 @@ export function FeedScreen({ navigation }: Props) {
         ListEmptyComponent={listEmpty}
         ListFooterComponent={listFooter}
         ItemSeparatorComponent={Separator}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, Platform.OS === 'web' ? styles.webContent : null]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         onEndReached={loadMore}
@@ -227,6 +228,7 @@ function Separator() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  webContent: { width: '100%', maxWidth: 920, alignSelf: 'center' },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
